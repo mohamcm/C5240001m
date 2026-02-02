@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Story Creator</title>
+<style>
+/* ===== CSS ===== */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #ffffff;
+    color: #000000;
+    transition: background 0.3s, color 0.3s;
+}
+
+header {
+    background: #4a90e2;
+    color: #ffffff;
+    text-align: center;
+    padding: 20px;
+    border-bottom: 4px solid #000;
+}
+
+nav { background: #9b59b6; }
+
+nav ul {
+    display: flex;
+    justify-content: center;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+nav ul li { margin: 10px 20px; }
+
+nav a {
+    color: #ffff00;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+main {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+section {
+    background: #2ecc71;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border: 2px solid #7f8c8d;
+    color: #ffffff;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+button {
+    padding: 10px 15px;
+    background: #f39c12;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.story-box {
+    background: #bdc3c7;
+    padding: 15px;
+    border-radius: 5px;
+    min-height: 80px;
+    border: 2px solid #7f8c8d;
+    color: #000;
+    white-space: pre-line;
+}
+
+.saved-story {
+    background: #9b59b6;
+    padding: 10px;
+    margin-top: 10px;
+    color: #fff;
+}
+
+.error { color: red; }
+
+footer {
+    text-align: center;
+    padding: 10px;
+    background: #34495e;
+    color: #ffffff;
+}
+
+.toggle-btn {
+    float: right;
+    margin: -50px 20px 0 0;
+    padding: 5px 10px;
+    background: #1abc9c;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.dark-mode { background: #121212; color: #fff; }
+.dark-mode section { background: #333; }
+
+@media (max-width: 600px) {
+    nav ul { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Dynamic Story Creator</h1>
+    <p>Stories unlock only with correct names and title</p>
+    <button class="toggle-btn" id="toggleMode">Dark/Light Mode</button>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="#">Home</a></li>
+        <li><a href="#saved">Saved Stories</a></li>
+    </ul>
+</nav>
+
+<main>
+
+<section>
+    <h2>Enter Story Details</h2>
+    <form id="storyForm">
+        <input type="text" id="hero" placeholder="Hero Name">
+        <input type="text" id="sidekick" placeholder="Friend Name">
+        <input type="text" id="place" placeholder="Country or City">
+        <input type="text" id="mission" placeholder="Rece type">
+        <button type="submit">Generate Story</button>
+        <p id="errorMsg" class="error"></p>
+    </form>
+</section>
+
+<section>
+    <h2>Your Story</h2>
+    <div id="storyOutput" class="story-box">Your story will appear here...</div>
+    <button id="saveStoryBtn" style="display:none;">Save Story</button>
+    <button id="copyStoryBtn" style="display:none;">Copy Story</button>
+</section>
+
+<section id="saved">
+    <h2>Saved Stories</h2>
+    <div id="savedStories"></div>
+</section>
+
+</main>
+
+<footer>
+    <p>© class Cm241 ID C5240001 2026 Dynamic Story Creator Project</p>
+</footer>
+
+<script>
+/* ===== JS ===== */
+const form = document.getElementById("storyForm");
+const storyOutput = document.getElementById("storyOutput");
+const saveBtn = document.getElementById("saveStoryBtn");
+const copyBtn = document.getElementById("copyStoryBtn");
+const savedStoriesDiv = document.getElementById("savedStories");
+const errorMsg = document.getElementById("errorMsg");
+const toggleBtn = document.getElementById("toggleMode");
+
+let currentStory = "";
+
+toggleBtn.onclick = () => document.body.classList.toggle("dark-mode");
+document.addEventListener("DOMContentLoaded", loadStories);
+
+form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const hero = document.getElementById("hero").value.trim().toLowerCase();
+    const sidekick = document.getElementById("sidekick").value.trim().toLowerCase();
+    const place = document.getElementById("place").value.trim();
+    const mission = document.getElementById("mission").value.trim().toLowerCase();
+
+    if(!hero || !sidekick || !place || !mission){
+        errorMsg.textContent = "All fields are required!";
+        storyOutput.textContent = "Your story will appear here...";
+        saveBtn.style.display = "none";
+        copyBtn.style.display = "none";
+        return;
+    }
+
+    errorMsg.textContent = "";
+    currentStory = generateStory(hero, sidekick, place, mission);
+    storyOutput.textContent = currentStory;
+
+    if(!currentStory.includes("Magacyada ama ciwaanka story-ga waa khaldan")){
+        saveBtn.style.display = "inline-block";
+        copyBtn.style.display = "inline-block";
+    } else {
+        saveBtn.style.display = "none";
+        copyBtn.style.display = "none";
+    }
+});
+
+function generateStory(hero, sidekick, place, mission){
+    if(hero.includes("jamiila") && sidekick.includes("faadumo") && mission.includes("java")){
+        return `CIWAAN: JAVA
+
+Jamiila waa macallimad Java ah oo wax ka dhigta ${place}. Faadumo waa ardayad jecel barnaamijyada.
+
+Faadumo waxay la timid mashruuc Java ah oo ay ku dhibtoonaysay. Jamiila ayaa ku hagtey si xirfad leh ilaa ay si buuxda u fahamtay.
+
+Tan iyo maalintaas, waxay noqdeen saaxiibo waxbarasho oo wada shaqeeya.`;
+    }
+    else if(hero.includes("mohamed") && sidekick.includes("ali") && mission.includes("orod")){
+        return `CIWAAN: OROD YAHAN
+
+Mohamed iyo Ali waa laba saaxiibo oo ku nool ${place} oo ku tababarta orod.
+
+Maalin kasta waxay isku diyaariyaan tartan. Mohamed waa dheereeye xawaare leh, Ali-na waa adkaysi badan.
+
+Tartan weyn ayaa la qabtay, ugu dambeyntiina Mohamed kaalinta koowaad ayuu galay, Ali-na kaalinta labaad.
+
+Waxay garteen in saaxiibtinimadu ka muhiimsan tahay guul kasta.`;
+    }
+    else{
+        return "Magacyada ama ciwaanka story-ga waa khaldan yihiin. Java story: Jamiila & Faadumo + ciwaan Java. Orod Yahan story: Mohamed & Ali + ciwaan Orod Yahan.";
+    }
+}
+
+saveBtn.onclick = function(){
+    let stories = JSON.parse(localStorage.getItem("stories")) || [];
+    stories.push(currentStory);
+    localStorage.setItem("stories", JSON.stringify(stories));
+    loadStories();
+};
+
+copyBtn.onclick = function(){
+    navigator.clipboard.writeText(currentStory);
+    alert("Story copied!");
+};
+
+function loadStories(){
+    savedStoriesDiv.innerHTML = "";
+    let stories = JSON.parse(localStorage.getItem("stories")) || [];
+    stories.forEach((story, index)=>{
+        const div = document.createElement("div");
+        div.className = "saved-story";
+        div.textContent = story;
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () => deleteStory(index);
+
+        div.appendChild(document.createElement("br"));
+        div.appendChild(delBtn);
+        savedStoriesDiv.appendChild(div);
+    });
+}
+
+function deleteStory(index){
+    let stories = JSON.parse(localStorage.getItem("stories")) || [];
+    stories.splice(index, 1);
+    localStorage.setItem("stories", JSON.stringify(stories));
+    loadStories();
+}
+</script>
+
+</body>
+</html>
